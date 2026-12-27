@@ -1,23 +1,34 @@
 import { TestBed } from '@angular/core/testing';
-import { App } from './app';
+import { provideRouter, Router } from '@angular/router';
+import { RouterTestingHarness } from '@angular/router/testing';
+import { routes } from './app.routes';
 
-describe('App', () => {
-  beforeEach(async () => {
-    await TestBed.configureTestingModule({
-      imports: [App],
-    }).compileComponents();
+describe('routes', () => {
+  beforeEach(() => TestBed.configureTestingModule({ providers: [provideRouter(routes)] }));
+
+  const pages = [
+    ['/dashboard', 'Dashboard'],
+    ['/employees', 'Employees'],
+    ['/departments', 'Departments'],
+    ['/positions', 'Positions'],
+    ['/leave-requests', 'Leave Requests'],
+    ['/leave-types', 'Leave Types'],
+    ['/holiday-groups', 'Holiday Groups'],
+    ['/holidays', 'Holidays'],
+  ];
+
+  it.each(pages)('renders %s inside the admin shell', async (url, heading) => {
+    const harness = await RouterTestingHarness.create(url);
+    await harness.fixture.whenStable();
+
+    const page = harness.routeNativeElement as HTMLElement;
+    expect(page.querySelector('lte-sidebar')).not.toBeNull();
+    expect(page.querySelector('h1')?.textContent).toContain(heading);
   });
 
-  it('should create the app', () => {
-    const fixture = TestBed.createComponent(App);
-    const app = fixture.componentInstance;
-    expect(app).toBeTruthy();
-  });
+  it('redirects unknown URLs to the dashboard', async () => {
+    await RouterTestingHarness.create('/no-such-page');
 
-  it('should render title', async () => {
-    const fixture = TestBed.createComponent(App);
-    await fixture.whenStable();
-    const compiled = fixture.nativeElement as HTMLElement;
-    expect(compiled.querySelector('h1')?.textContent).toContain('Hello, hrms-frontend');
+    expect(TestBed.inject(Router).url).toBe('/dashboard');
   });
 });
