@@ -1,8 +1,12 @@
 import { Routes } from '@angular/router';
+import { EMPLOYEE_DIRECTORY_ROLES } from './core/auth/auth.models';
+import { authGuard, guestGuard } from './core/guards/auth.guard';
+import { roleGuard } from './core/guards/role.guard';
 
 export const routes: Routes = [
   {
     path: 'login',
+    canActivate: [guestGuard],
     loadComponent: () => import('./layouts/auth-layout/auth-layout').then((m) => m.AuthLayout),
     children: [
       {
@@ -14,6 +18,7 @@ export const routes: Routes = [
   },
   {
     path: '',
+    canActivate: [authGuard],
     loadComponent: () => import('./layouts/admin-layout/admin-layout').then((m) => m.AdminLayout),
     children: [
       { path: '', pathMatch: 'full', redirectTo: 'dashboard' },
@@ -25,33 +30,25 @@ export const routes: Routes = [
       },
       {
         path: 'employees',
-        title: 'Employees | HRMS',
-        loadComponent: () =>
-          import('./features/employees/employees-page').then((m) => m.EmployeesPage),
+        canActivate: [roleGuard],
+        data: { roles: EMPLOYEE_DIRECTORY_ROLES },
+        loadChildren: () => import('./features/employees/employees.routes'),
       },
       {
         path: 'departments',
-        title: 'Departments | HRMS',
-        loadComponent: () =>
-          import('./features/departments/departments-page').then((m) => m.DepartmentsPage),
+        loadChildren: () => import('./features/departments/departments.routes'),
       },
       {
         path: 'positions',
-        title: 'Positions | HRMS',
-        loadComponent: () =>
-          import('./features/positions/positions-page').then((m) => m.PositionsPage),
+        loadChildren: () => import('./features/positions/positions.routes'),
       },
       {
         path: 'leave-requests',
-        title: 'Leave Requests | HRMS',
-        loadComponent: () =>
-          import('./features/leave-requests/leave-requests-page').then((m) => m.LeaveRequestsPage),
+        loadChildren: () => import('./features/leave-requests/leave-requests.routes'),
       },
       {
         path: 'leave-types',
-        title: 'Leave Types | HRMS',
-        loadComponent: () =>
-          import('./features/leave-types/leave-types-page').then((m) => m.LeaveTypesPage),
+        loadChildren: () => import('./features/leave-types/leave-types.routes'),
       },
       {
         path: 'holiday-groups',

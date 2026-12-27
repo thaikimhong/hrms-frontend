@@ -69,8 +69,8 @@ Paths are relative to `/api/v1`. "Any" means any signed-in user.
 | `PUT /users/{id}` | ADMIN | `User` |
 | `DELETE /users/{id}` | ADMIN | 204 |
 
-`User`: `id, name, email, phone|null, roleId, departmentId, positionId, baseSalary, hireDate, status`.
-`UserBasic` is the same without `baseSalary` and `hireDate`.
+`User`: `id, name, email, phone|null, roleId, departmentId, positionId, hireDate, status`.
+`UserBasic` is the same without `hireDate`.
 
 Input:
 
@@ -81,13 +81,18 @@ Input:
 | `password*` (create), `password` (update) | 8+ characters with a letter and a digit, max 72 bytes |
 | `phone` | max 30; optional `+` then 6-20 digits, single spaces or hyphens allowed |
 | `roleId*`, `departmentId*`, `positionId*` | integer |
-| `baseSalary*` | number, 0 to 9999999999999.99 |
 | `hireDate*` | date |
 | `status*` | `ACTIVE`, `PROBATION`, `TERMINATED` |
 
 Conflicts: an assigned department manager cannot be terminated, demoted, moved or deleted; the last
 active ADMIN is protected; a user with leave requests cannot be deleted. Changing a password or
 terminating a user ends their sessions.
+
+### Roles
+
+`GET /roles` and `GET /roles/{id}` (ADMIN, MANAGER); `POST`, `PUT`, `DELETE` (ADMIN). Fields: `id, name,
+description|null`. `ADMIN`, `MANAGER` and `EMPLOYEE` cannot be renamed or deleted; an added role has no
+permissions of its own. The frontend only reads roles.
 
 ### Departments, positions, leave types, holiday groups, holidays
 
@@ -121,10 +126,23 @@ Input: `leaveTypeId*`, `startDate*`, `endDate*`, `reason*` (500). The server com
 (no weekends or holidays). Rejected: end before start, no working days, more than 366 days, overlap
 with your own pending or approved request.
 
+Refusals (verified against the running backend):
+
+| Case | Response |
+|---|---|
+| Non-admin reads or decides a request outside their reach, existing or not | 403 |
+| Deciding your own request, or cancelling someone else's | 403 |
+| Approve, reject or cancel a request that is not `PENDING` | 409 |
+| Dates overlap your own pending or approved request | 409 |
+| No working day in the period, more than 366 days, end before start, unknown type | 422 with `fields` |
+
+There is no leave balance or eligibility rule. `isPaid` and `requiresApproval` on a leave type are stored
+only: every request starts as `PENDING`, whatever they say.
+
 ## Gaps that affect the frontend
 
-1. **No roles endpoint.** Creating a user needs `roleId`, but nothing lists role ids and names.
-2. **No dashboard or summary endpoint.** Counts must be derived from full lists, within role limits.
-3. **No name lookup for non-admins.** Lists return ids only; an EMPLOYEE cannot read `/users`, so
+1. **No dashboard or summary endpoint.** Counts must be derived from full lists, within role limits.
+2. **No name lookup for non-admins.** Lists return ids only; an EMPLOYEE cannot read `/users`, so
    `approveBy` cannot be shown as a name.
-4. **No self-service profile or password change** for non-admins.
+3. **No self-service profile or password change** for non-admins.
+4. **No leave balance.** The screens cannot show how many days a person has left.

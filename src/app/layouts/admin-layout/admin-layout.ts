@@ -1,5 +1,5 @@
 import {
-  afterNextRender,
+  afterRenderEffect,
   Component,
   computed,
   DestroyRef,
@@ -17,7 +17,10 @@ import {
   SidebarService,
 } from '@adminlte/angular';
 import { filter, map } from 'rxjs';
-import { MENU } from './menu';
+import { AuthService } from '../../core/auth/auth.service';
+import { NotificationService } from '../../core/services/notification.service';
+import { menuFor } from './menu';
+import { UserMenu } from './user-menu';
 
 /**
  * The application shell. It is composed from AdminLTE parts instead of using
@@ -26,7 +29,7 @@ import { MENU } from './menu';
  */
 @Component({
   selector: 'app-admin-layout',
-  imports: [FooterComponent, RouterOutlet, SidebarComponent],
+  imports: [FooterComponent, RouterOutlet, SidebarComponent, UserMenu],
   host: {
     class: 'app-wrapper',
     '(document:keydown.escape)': 'closeMobileSidebar()',
@@ -58,12 +61,13 @@ import { MENU } from './menu';
         >
           <i class="bi" [class]="isDark() ? 'bi-sun' : 'bi-moon-stars'" aria-hidden="true"></i>
         </button>
+        <app-user-menu />
       </div>
     </header>
 
     <lte-sidebar
       [attr.inert]="sidebarOpen() ? null : ''"
-      [items]="menu"
+      [items]="menu()"
       [currentPath]="currentPath()"
       brandText="HRMS"
       logo="logo.svg"
@@ -71,6 +75,19 @@ import { MENU } from './menu';
     />
 
     <main #main id="main-content" class="app-main" tabindex="-1">
+      <div role="status">
+        @if (notifications.message(); as message) {
+          <div class="alert alert-success alert-dismissible m-3 mb-0">
+            {{ message }}
+            <button
+              type="button"
+              class="btn-close"
+              aria-label="Dismiss message"
+              (click)="notifications.clear()"
+            ></button>
+          </div>
+        }
+      </div>
       <router-outlet />
     </main>
 
@@ -84,7 +101,9 @@ export class AdminLayout {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly main = viewChild.required<ElementRef<HTMLElement>>('main');
 
-  protected readonly menu = MENU;
+  private readonly auth = inject(AuthService);
+  protected readonly notifications = inject(NotificationService);
+  protected readonly menu = computed(() => menuFor(this.auth.role()));
 
   private readonly url = toSignal(
     this.router.events.pipe(
@@ -107,7 +126,11 @@ export class AdminLayout {
     });
     inject(DestroyRef).onDestroy(() => this.sidebar.reset());
 
-    afterNextRender(() => this.patchSidebarAccessibility());
+    // Again whenever the menu changes, since that creates new elements.
+    afterRenderEffect(() => {
+      this.menu();
+      this.patchSidebarAccessibility();
+    });
 
     // On small screens the sidebar covers the page, so close it after navigating.
     effect(() => {
@@ -119,7 +142,6 @@ export class AdminLayout {
   /**
    * Works around two gaps in <lte-sidebar>: its custom elements sit directly in a
    * <ul> without a list item role, and its icon glyphs are read out as text.
-   * Running once is enough while the menu is static.
    */
   private patchSidebarAccessibility(): void {
     const host = this.host.nativeElement;
