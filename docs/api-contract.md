@@ -106,6 +106,19 @@ Each has `GET /x`, `GET /x/{id}` (Any) and `POST /x`, `PUT /x/{id}`, `DELETE /x/
 | `/holiday-groups` | `name`, `year`, `description\|null` | `name*` (100), `year*` (1000-9999), `description` (500) | Unique name per year. With holidays: no year change, no delete |
 | `/holidays` | `holidayGroupId`, `name`, `fromDate`, `toDate`, `numberOfDays`, `description\|null`, `createdAt`, `updatedAt` | `holidayGroupId*`, `name*` (100), `fromDate*`, `toDate*`, `description` (500) | `toDate` not before `fromDate`; `fromDate` in the group's year; holidays never share a day |
 
+### Holiday rules
+
+Verified against the running backend. All signed-in users may read; only an ADMIN may write (403 otherwise).
+
+| Case | Response |
+|---|---|
+| Holidays share a day, in any group | 409 |
+| `toDate` before `fromDate`, or `fromDate` outside the group's year, or unknown group | 422 with `fields` |
+| Delete a group that has holidays, or change its year | 409 |
+
+`numberOfDays` is calendar days (weekends included), set by the server. It is not the same as a leave
+request's `totalDays` (working days). A leave request keeps its `totalDays` when holidays change later.
+
 ### Leave requests
 
 | Method and path | Access |

@@ -52,15 +52,11 @@ export const routes: Routes = [
       },
       {
         path: 'holiday-groups',
-        title: 'Holiday Groups | HRMS',
-        loadComponent: () =>
-          import('./features/holidays/holiday-groups-page').then((m) => m.HolidayGroupsPage),
+        loadChildren: () => import('./features/holiday-groups/holiday-groups.routes'),
       },
       {
         path: 'holidays',
-        title: 'Holidays | HRMS',
-        loadComponent: () =>
-          import('./features/holidays/holidays-page').then((m) => m.HolidaysPage),
+        loadChildren: () => import('./features/holidays/holidays.routes'),
       },
     ],
   },

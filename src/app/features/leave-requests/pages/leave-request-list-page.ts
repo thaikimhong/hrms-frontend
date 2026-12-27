@@ -60,8 +60,12 @@ import { LeaveRequestService } from '../services/leave-request.service';
                       }
                       <td class="d-none d-md-table-cell">{{ row.type }}</td>
                       <td>
-                        <span class="text-nowrap">{{ row.request.startDate }}</span>
-                        <span class="text-nowrap"> to {{ row.request.endDate }}</span>
+                        <span class="d-block d-lg-inline text-nowrap">{{
+                          row.request.startDate
+                        }}</span>
+                        <span class="d-block d-lg-inline text-nowrap">
+                          to {{ row.request.endDate }}</span
+                        >
                         <app-leave-status class="d-block d-sm-none" [status]="row.request.status" />
                       </td>
                       <td class="d-none d-lg-table-cell">{{ row.request.totalDays }}</td>
