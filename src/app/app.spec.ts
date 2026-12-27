@@ -43,6 +43,7 @@ describe('routes', () => {
 
   const shared = [
     ['/dashboard', 'Dashboard'],
+    ['/profile', 'My profile'],
     ['/departments', 'Departments'],
     ['/positions', 'Positions'],
     ['/leave-requests', 'Leave Requests'],

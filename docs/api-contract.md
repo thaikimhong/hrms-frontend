@@ -159,3 +159,5 @@ only: every request starts as `PENDING`, whatever they say.
    `approveBy` cannot be shown as a name.
 3. **No self-service profile or password change** for non-admins.
 4. **No leave balance.** The screens cannot show how many days a person has left.
+5. **Self-protection covers only the last active ADMIN.** When there is another, an ADMIN can demote
+   themselves (verified, 200) through the API. Only the frontend prevents it.

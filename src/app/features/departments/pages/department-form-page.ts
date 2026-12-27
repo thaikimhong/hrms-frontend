@@ -16,6 +16,7 @@ import { LoadState } from '../../../shared/components/load-state';
 import { Page } from '../../../shared/components/page';
 import { errorOf, serverErrors } from '../../../shared/form-errors';
 import { EmployeeService } from '../../employees/services/employee.service';
+import { RoleService } from '../../employees/services/role.service';
 import { DepartmentService } from '../services/department.service';
 
 @Component({
@@ -70,7 +71,10 @@ import { DepartmentService } from '../services/department.service';
                   <div class="invalid-feedback">{{ managerError }}</div>
                 }
                 <div id="manager-help" class="form-text">
-                  Must be an active user of this department with the MANAGER role.
+                  Only active users of this department with the MANAGER role are listed.
+                  @if (!candidates().length) {
+                    There are none yet.
+                  }
                 </div>
               </div>
             } @else {
@@ -100,6 +104,7 @@ export class DepartmentFormPage {
 
   private readonly departments = inject(DepartmentService);
   private readonly employees = inject(EmployeeService);
+  private readonly roles = inject(RoleService);
   private readonly notifications = inject(NotificationService);
   private readonly router = inject(Router);
 
@@ -112,16 +117,23 @@ export class DepartmentFormPage {
       forkJoin({
         department: params.id ? this.departments.get(Number(params.id)) : of(null),
         users: params.id ? this.employees.list() : of([]),
+        roles: params.id ? this.roles.list() : of([]),
       }),
   });
 
-  protected readonly candidates = computed(() =>
-    this.data.hasValue()
-      ? this.data
-          .value()
-          .users.filter((u) => u.departmentId === Number(this.id()) && u.status === 'ACTIVE')
-      : [],
-  );
+  /** Only people the API would accept: active, of this department, with the MANAGER role. */
+  protected readonly candidates = computed(() => {
+    if (!this.data.hasValue()) {
+      return [];
+    }
+    const { users, roles } = this.data.value();
+    const managerRole = roles.find((role) => role.name === 'MANAGER')?.id;
+
+    return users.filter(
+      (u) =>
+        u.departmentId === Number(this.id()) && u.status === 'ACTIVE' && u.roleId === managerRole,
+    );
+  });
 
   private readonly model = linkedSignal(() => {
     const department = this.data.hasValue() ? this.data.value().department : null;

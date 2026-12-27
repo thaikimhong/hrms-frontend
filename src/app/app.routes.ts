@@ -29,6 +29,11 @@ export const routes: Routes = [
           import('./features/dashboard/dashboard-page').then((m) => m.DashboardPage),
       },
       {
+        path: 'profile',
+        title: 'My profile | HRMS',
+        loadComponent: () => import('./features/profile/profile-page').then((m) => m.ProfilePage),
+      },
+      {
         path: 'employees',
         canActivate: [roleGuard],
         data: { roles: EMPLOYEE_DIRECTORY_ROLES },

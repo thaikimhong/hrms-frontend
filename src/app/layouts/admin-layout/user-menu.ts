@@ -1,5 +1,5 @@
 import { Component, inject, signal } from '@angular/core';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../core/auth/auth.service';
 
 /**
@@ -8,20 +8,24 @@ import { AuthService } from '../../core/auth/auth.service';
  */
 @Component({
   selector: 'app-user-menu',
+  imports: [RouterLink],
   template: `
     @if (auth.user(); as user) {
-      <button type="button" class="btn nav-link px-2" popovertarget="user-menu">
+      <button type="button" class="nav-link rounded p-2" popovertarget="user-menu">
         <i class="bi bi-person-circle me-1" aria-hidden="true"></i>
         <span class="d-none d-sm-inline">{{ user.name }}</span>
         <span class="visually-hidden d-sm-none">Account</span>
       </button>
 
-      <div id="user-menu" popover class="card shadow p-3">
+      <div #menu id="user-menu" popover class="card shadow p-3">
         <p class="fw-semibold mb-0">{{ user.name }}</p>
         <p class="text-body-secondary mb-2">{{ user.email }}</p>
         <p class="mb-3">
           <span class="badge text-bg-primary">{{ user.role }}</span>
         </p>
+        <a class="btn btn-primary mb-2" routerLink="/profile" (click)="menu.hidePopover()">
+          My profile
+        </a>
         <button
           type="button"
           class="btn btn-outline-danger"

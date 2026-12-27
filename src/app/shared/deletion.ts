@@ -1,12 +1,17 @@
-import { signal } from '@angular/core';
+import { inject, signal } from '@angular/core';
 import { finalize, Observable } from 'rxjs';
 import { toApiError } from '../core/services/api.service';
+import { NotificationService } from '../core/services/notification.service';
 
-/** The state of "delete, after asking", for one kind of record. */
+/**
+ * The state of "delete, after asking", for one kind of record. Call it in an
+ * injection context.
+ */
 export function deletion<T extends { id: number; name: string }>(
   remove: (id: number) => Observable<unknown>,
   done: (item: T) => void,
 ) {
+  const notifications = inject(NotificationService);
   const pending = signal<T | null>(null);
   const busy = signal(false);
   const error = signal<string | null>(null);
@@ -17,6 +22,7 @@ export function deletion<T extends { id: number; name: string }>(
     error,
     ask(item: T): void {
       error.set(null);
+      notifications.clear();
       pending.set(item);
     },
     cancel(): void {

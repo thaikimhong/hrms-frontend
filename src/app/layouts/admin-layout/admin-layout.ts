@@ -46,7 +46,7 @@ import { UserMenu } from './user-menu';
       <div class="container-fluid">
         <button
           type="button"
-          class="btn nav-link px-2"
+          class="nav-link rounded p-2 d-flex align-items-center"
           aria-label="Toggle sidebar"
           [attr.aria-expanded]="sidebarOpen()"
           (click)="sidebar.toggle()"
@@ -55,7 +55,7 @@ import { UserMenu } from './user-menu';
         </button>
         <button
           type="button"
-          class="btn nav-link px-2 ms-auto"
+          class="nav-link rounded p-2 ms-auto me-3"
           [attr.aria-label]="isDark() ? 'Switch to light mode' : 'Switch to dark mode'"
           (click)="toggleColorMode()"
         >

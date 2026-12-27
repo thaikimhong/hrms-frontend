@@ -30,6 +30,12 @@ import { LeaveRequestService } from '../services/leave-request.service';
       <app-load-state [resource]="types" />
 
       @if (types.hasValue()) {
+        @if (!types.value().length) {
+          <div class="alert alert-info">
+            There are no leave types yet. Ask an administrator to create one.
+          </div>
+        }
+
         <form class="card" [formRoot]="requestForm">
           <div class="card-body row g-3">
             @if (error(); as message) {
