@@ -1,5 +1,5 @@
 {
-  "/human-resource-management-system": {
+  "/hrms-backend": {
     "target": "http://localhost:8090",
     "secure": false
   }

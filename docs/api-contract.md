@@ -1,6 +1,6 @@
 # HRMS API contract inventory
 
-Source: `public/openapi.json` of `human-resource-management-system` (API 0.15.0), with validation
+Source: `public/openapi.json` of `hrms-backend` (API 0.15.0), with validation
 rules and error messages read from the backend source. Verified on 2026-12-27.
 If this file and the OpenAPI document disagree, the OpenAPI document and the backend win.
 
@@ -8,10 +8,10 @@ If this file and the OpenAPI document disagree, the OpenAPI document and the bac
 
 | | |
 |---|---|
-| Base URL | `http://localhost:8090/human-resource-management-system/public` |
+| Base URL | `http://localhost:8090/hrms-backend/public` |
 | API prefix | `/api/v1` |
 | Swagger UI | `<base URL>/docs.html` |
-| Frontend uses | `/human-resource-management-system/public/api/v1` (proxied by `ng serve`) |
+| Frontend uses | `/hrms-backend/public/api/v1` (proxied by `ng serve`) |
 
 Port 8081 serves the same files from the parent practice stack, connected to a different database
 (`mysqldb`). Do not use it. CORS is off unless the backend sets `CORS_ALLOWED_ORIGINS`.
